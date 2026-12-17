@@ -3,7 +3,7 @@ const { Pool } = require("pg")
 const pool = new Pool({
     user: process.env.PGUSER,
     host: process.env.PGHOST,
-    database: "mobile-app",
+    database: process.env.PGDATABASE,
     password: process.env.PGPASSWORD,
     port: process.env.PGPORT
 })
@@ -31,7 +31,7 @@ module.exports = {
             return query.apply(client, args)
         }
         client.release = () => {
-        // clear our timeout
+            // clear our timeout
             clearTimeout(timeout)
             // set the methods back to their old un-monkey-patched version
             client.query = query

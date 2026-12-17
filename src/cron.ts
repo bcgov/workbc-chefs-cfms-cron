@@ -47,6 +47,8 @@ cron.schedule("*/2 * * * *", async () => {
                         console.log(
                             "SUBMISSION ID: ",
                             application.form_submission_id,
+                            " ; FORM TYPE: ",
+                            application.form_type,
                             " ; LAST UPDATED DATE: ",
                             lastUpdatedDate
                         )
