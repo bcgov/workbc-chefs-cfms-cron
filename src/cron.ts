@@ -7,6 +7,7 @@ const cors = require("cors")
 const cron = require("node-cron")
 const db = require("./config/db.config")
 import { getSubmission } from "./services/chefs.service"
+import { isWithinLast30Days } from "./utils/dateUtils"
 
 const originURL = process.env.ORIGIN_URL || process.env.OPENSHIFT_NODEJS_ORIGIN_URL || "https://localhost:8000"
 
@@ -38,9 +39,8 @@ cron.schedule("*/2 * * * *", async () => {
                 []
             )
             .then(async (applications: QueryResult) => {
-                // eslint-disable-next-line no-restricted-syntax
                 for (const application of applications.rows) {
-                    // Check the last updated date of the application //
+                    // Get the last updated date of the application //
                     if (application.form_submission_id && application.form_type) {
                         const response = await getSubmission(application.form_submission_id, application.form_type)
                         const lastUpdatedDate = response?.submission?.updatedAt ?? response?.submission?.createdAt
@@ -52,6 +52,24 @@ cron.schedule("*/2 * * * *", async () => {
                             " ; LAST UPDATED DATE: ",
                             lastUpdatedDate
                         )
+
+                        if (!isWithinLast30Days(lastUpdatedDate)) {
+                            // Delete stale draft //
+                            console.log(
+                                `Deleting stale draft with application ID: ${application.id} ; submission ID: ${application.form_submission_id} ; and last updated submission date: ${lastUpdatedDate}`
+                            )
+                            await db
+                                .query(
+                                    `
+                                UPDATE applications 
+                                SET status = 'Deleted'
+                                WHERE id = $1`,
+                                    [application.id]
+                                )
+                                .then(() => {
+                                    numDraftsDeleted += 1
+                                })
+                        }
                     }
                 }
             })
