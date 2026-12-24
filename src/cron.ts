@@ -25,7 +25,7 @@ app.use(cookieParser())
 app.use(helmet())
 console.log(`===== SERVER RUNNING ON PORT ${originURL} =====`)
 
-cron.schedule("*/2 * * * *", async () => {
+cron.schedule("0 1 * * 0", async () => {
     console.log("===== START CEP DRAFT CLEANUP CRON JOB =====")
     let numDraftsDeleted: number = 0
     try {
